@@ -92,16 +92,26 @@ Create an addon project in s&box and set **Parent Package** to `thieves.terrorto
 // Shown to server staff in the Mod Menu under Server > Addons.
 var health = TTT.V1.Settings.Int( "example_glass_bones.health", "Glass Bones: health", 25, min: 1, max: 100 );
 
-TTT.V1.Events.PlayerItemAdded.Add( "example_glass_bones.start", e =>
-{
-	// Only react to this event's own item.
-	if ( e.Item?.ResourcePath != "randomat_events/example_glass_bones.item" )
-		return;
+new ExampleGlassBones { Health = health }.Register();
 
-	// The game resets the maximum health itself when the next round starts.
-	foreach ( var player in TTT.V1.Players.Alive )
-		player.SetMaxHealth( health.Value );
-} );
+public sealed class ExampleGlassBones
+{
+	public TTT.V1.Setting<int> Health;
+
+	// Use a method here, not a lambda. Lambdas stop working on maps that bring their own scripts.
+	public void Register() => TTT.V1.Events.PlayerItemAdded.Add( "example_glass_bones.start", OnItemAdded );
+
+	void OnItemAdded( TTT.V1.PlayerItemArgs e )
+	{
+		// Only react to this event's own item.
+		if ( e.Item?.ResourcePath != "randomat_events/example_glass_bones.item" )
+			return;
+
+		// The game resets the maximum health itself when the next round starts.
+		foreach ( var player in TTT.V1.Players.Alive )
+			player.SetMaxHealth( Health.Value );
+	}
+}
 ```
 
 That is a complete event.
@@ -113,7 +123,8 @@ That is a complete event.
 3. **Name the script `.server.csx`**, so it runs only on the host.
 4. **Check the path of the item** first. Your handler is called for every passive item anyone gets.
 5. **Clean up after yourself.** Undo effects at the end of the event or round, unless the game resets them.
-6. **Do not reveal who pressed the button.** `e.Player` is that player. Naming them could expose a traitor. For the same reason, never show roles.
+6. **Register methods, not lambdas.** `Add( "key", e => { ... } )` stops working on maps that bring their own scripts, such as Joecity. The console then says `The script closure is no longer current`. A method of an object, as in the example above, keeps working.
+7. **Do not reveal who pressed the button.** `e.Player` is that player. Naming them could expose a traitor. For the same reason, never show roles.
 
 ## How the core works
 
@@ -149,15 +160,22 @@ Everything in the [TTT.V1 API](https://three-thieves.github.io/ttt-wiki/addons/a
 Create a component that counts down and undoes the effect. It also has to stop when the round ends.
 
 ```csharp
-TTT.V1.Events.PlayerItemAdded.Add( "yourname_event.start", e =>
-{
-	if ( e.Item?.ResourcePath != "randomat_events/yourname_event.item" )
-		return;
+new YourNameEvent().Register();
 
-	var go = new GameObject( true, "My Randomat Event" );
-	go.NetworkMode = NetworkMode.Never;
-	go.AddComponent<YourNameEventTimer>().Begin( 30f );
-} );
+public sealed class YourNameEvent
+{
+	public void Register() => TTT.V1.Events.PlayerItemAdded.Add( "yourname_event.start", OnItemAdded );
+
+	void OnItemAdded( TTT.V1.PlayerItemArgs e )
+	{
+		if ( e.Item?.ResourcePath != "randomat_events/yourname_event.item" )
+			return;
+
+		var go = new GameObject( true, "My Randomat Event" );
+		go.NetworkMode = NetworkMode.Never;
+		go.AddComponent<YourNameEventTimer>().Begin( 30f );
+	}
+}
 
 public sealed class YourNameEventTimer : Component
 {
@@ -187,12 +205,22 @@ This simple version starts a second timer if the event comes again while it is r
 
 ### Something that lasts until the end of the round
 
-`SetMaxHealth` and `SetSpeedMultiplier` are reset by the game in the next round. For your own state, keep a variable and reset it in `RoundStarted`:
+`SetMaxHealth` and `SetSpeedMultiplier` are reset by the game in the next round. For your own state, keep a field in your event class and reset it in `RoundStarted`:
 
 ```csharp
-bool active = false;
+new YourNameState().Register();
 
-TTT.V1.Events.RoundStarted.Add( "yourname_event.reset", () => { active = false; } );
+public sealed class YourNameState
+{
+	bool _active;
+
+	public void Register() => TTT.V1.Events.RoundStarted.Add( "yourname_event.reset", OnRoundStarted );
+
+	void OnRoundStarted()
+	{
+		_active = false;
+	}
+}
 ```
 
 `PlayerItemRemoved` is **not** raised when a new round clears the items, so do not rely on it.
@@ -220,6 +248,7 @@ Also test what happens when the event starts twice in a round, when the round en
 |---|---|
 | The event never comes | The path must start with `randomat_events/`, `Price` must be at least 1 and the event must not be disabled. |
 | The event is announced, but nothing happens | The path in the script does not match the item, or the script has an error. Look at the console. |
+| Works on some maps, but on others nothing happens (`The script closure is no longer current`) | Register a method instead of a lambda, see the rules above. |
 | Scripts stop working after saving one of them | Stop the game, save all scripts again and press Play. |
 | `const` at the top of the script does not compile | Use a `var` or a method: `string Path() => "...";` |
 | `(a, b) = (b, a)` does not compile | Use a temporary variable. |

@@ -1,7 +1,9 @@
 // Randomat event "Glass Bones": everyone alive has very little health until the end of the round.
 
 // Shown to server staff in the Mod Menu under Server > Addons.
-var health = TTT.V1.Settings.Int( "example_glass_bones.health", "Glass Bones: health", 25, min: 1, max: 100 );
+var health = TTT.V1.Settings.Int( "example_glass_bones.health", "Glass Bones: health", 25, min: 1, max: 100,
+	description: "Health of everyone during the event.",
+	sourceFile: "randomat_events/example_glass_bones.server.csx" );
 
 new ExampleGlassBones { Health = health }.Register();
 

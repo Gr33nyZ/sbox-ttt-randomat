@@ -30,16 +30,16 @@ Without events, pressing the button does nothing and the player gets their credi
 **Dedicated server:** put both addons into a Steam Workshop collection and start the server with `+host_workshop_collection <collection id>`.
 Alternatively, list the item IDs in `config/workshop.json`, for example `[3865379287, 3865380457]`. Restart the server after a change.
 
-Settings are in the Mod Menu under **Server > Addons**:
+Settings are in the Mod Menu under **Server > Addons**. The switches are listed under the addon that brings the event, everything else under the Randomat:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | Events per round | 1 | How often the Randomat can go off each round. 0 = unlimited. |
 | No repeats in a row | on | The same event never comes twice in a row while others are available. |
-| Disabled events | empty | File names without `.item`, separated by commas, e.g. `heal_all, double_speed`. |
+| Event: *name* | on | One switch per installed event. Switched off, the Randomat never picks it. |
 | Test command !randomat | off | **Lets every player start events by chat.** Only for testing. |
 
-Event addons can add their own settings.
+The core adds the switches by itself, so event authors do not have to do anything. Event addons can also add their own settings.
 
 ## Write your own event
 
@@ -90,7 +90,9 @@ Create an addon project in s&box and set **Parent Package** to `thieves.terrorto
 
 ```csharp
 // Shown to server staff in the Mod Menu under Server > Addons.
-var health = TTT.V1.Settings.Int( "example_glass_bones.health", "Glass Bones: health", 25, min: 1, max: 100 );
+var health = TTT.V1.Settings.Int( "example_glass_bones.health", "Glass Bones: health", 25, min: 1, max: 100,
+	description: "Health of everyone during the event.",
+	sourceFile: "randomat_events/example_glass_bones.server.csx" );
 
 new ExampleGlassBones { Health = health }.Register();
 
@@ -124,7 +126,8 @@ That is a complete event.
 4. **Check the path of the item** first. Your handler is called for every passive item anyone gets.
 5. **Clean up after yourself.** Undo effects at the end of the event or round, unless the game resets them.
 6. **Register methods, not lambdas.** `Add( "key", e => { ... } )` stops working on maps that bring their own scripts, such as Joecity. The console then says `The script closure is no longer current`. A method of an object, as in the example above, keeps working.
-7. **Do not reveal who pressed the button.** `e.Player` is that player. Naming them could expose a traitor. For the same reason, never show roles.
+7. **Give every setting a `description` and a `sourceFile`** (the path of your script). Without `sourceFile` the Mod Menu lists the setting apart from your event's switch. Without `description` it can show the text of another setting.
+8. **Do not reveal who pressed the button.** `e.Player` is that player. Naming them could expose a traitor. For the same reason, never show roles.
 
 ## How the core works
 
@@ -246,7 +249,7 @@ Also test what happens when the event starts twice in a round, when the round en
 
 | Problem | Solution |
 |---|---|
-| The event never comes | The path must start with `randomat_events/`, `Price` must be at least 1 and the event must not be disabled. |
+| The event never comes | The path must start with `randomat_events/`, `Price` must be at least 1 and its switch in the Mod Menu must be on. |
 | The event is announced, but nothing happens | The path in the script does not match the item, or the script has an error. Look at the console. |
 | Works on some maps, but on others nothing happens (`The script closure is no longer current`) | Register a method instead of a lambda, see the rules above. |
 | Scripts stop working after saving one of them | Stop the game, save all scripts again and press Play. |

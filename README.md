@@ -20,10 +20,15 @@ This page shows how.
 
 ## For server owners
 
-You need the core addon **and at least one event addon**. Without events, pressing the button does nothing and the player gets their credits back.
+You need the core addon **and at least one event addon**:
+
+- Core: [\[TTT\] Randomat](https://steamcommunity.com/sharedfiles/filedetails/?id=3865379287)
+- Starter pack with three events: [\[TTT\] Randomat Events](https://steamcommunity.com/sharedfiles/filedetails/?id=3865380457)
+
+Without events, pressing the button does nothing and the player gets their credits back.
 
 **Dedicated server:** put both addons into a Steam Workshop collection and start the server with `+host_workshop_collection <collection id>`.
-Alternatively, list the item IDs in `config/workshop.json`, for example `[1234567890, 1234567891]`. Restart the server after a change.
+Alternatively, list the item IDs in `config/workshop.json`, for example `[3865379287, 3865380457]`. Restart the server after a change.
 
 Settings are in the Mod Menu under **Server > Addons**:
 
@@ -205,7 +210,7 @@ Also test what happens when the event starts twice in a round, when the round en
 
 1. Open your addon in the s&box editor, click its name in the title bar and choose **Publish..**.
 2. Choose a picture, set the visibility and upload. It becomes an item in the Steam Workshop.
-3. On the Steam page, add the Randomat core under **Add/Remove Required Items**.
+3. On the Steam page, add the [Randomat core](https://steamcommunity.com/sharedfiles/filedetails/?id=3865379287) under **Add/Remove Required Items**.
 
 **Check the Files tab before you upload.** Exclusion rules in the project settings had no effect on addons when we tried them, so everything in `Assets` is uploaded, including test scripts.
 

@@ -7,6 +7,8 @@ Traitors and detectives can buy a big red button. Whoever presses it starts a ra
 
 Inspired by the Garry's Mod addon [TTT Randomat](https://steamcommunity.com/sharedfiles/filedetails/?id=662342819) by Catboy. This is a new implementation for s&box.
 
+**AI disclosure:** AI tools were used in making these addons and this documentation.
+
 The core addon contains **no events**. Events come from separate addons, and anyone can write one.
 This page shows how.
 

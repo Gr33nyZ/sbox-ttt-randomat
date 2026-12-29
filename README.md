@@ -29,11 +29,12 @@ You need the core addon **and at least one event addon**:
 - One more event, Big Head Mode: [\[TTT\] Randomat: Big Head Mode](https://steamcommunity.com/sharedfiles/filedetails/?id=3865427981)
 - One more event, Doppelganger: [\[TTT\] Randomat: Doppelganger](https://steamcommunity.com/sharedfiles/filedetails/?id=3865466878)
 - One more event, Exploding Corpses: [\[TTT\] Randomat: Exploding Corpses](https://steamcommunity.com/sharedfiles/filedetails/?id=3865712290)
+- One more event, Small Heads: [\[TTT\] Randomat: Small Heads](https://steamcommunity.com/sharedfiles/filedetails/?id=3865763054)
 
 Without events, pressing the button does nothing and the player gets their credits back.
 
 **Dedicated server:** put the addons into a Steam Workshop collection and start the server with `+host_workshop_collection <collection id>`.
-Alternatively, list the item IDs in `config/workshop.json`, for example `[3865379287, 3865380457, 3865427981, 3865466878, 3865712290]`. Restart the server after a change.
+Alternatively, list the item IDs in `config/workshop.json`, for example `[3865379287, 3865380457, 3865427981, 3865466878, 3865712290, 3865763054]`. Restart the server after a change.
 
 Settings are in the Mod Menu under **Server > Addons**. The switches are listed under the addon that brings the event, everything else under the Randomat:
 
